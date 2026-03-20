@@ -8,8 +8,6 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "check": "ultracite check",
-    "fix": "ultracite fix",
     "prepare": "lefthook install"
   },
   "dependencies": {

@@ -29,7 +29,7 @@ import {
 type AuthMode = "login" | "register";
 
 export default function Page() {
-  const [mode, setMode] = useState<AuthMode>("login");
+  const [authMode, setAuthMode] = useState<AuthMode>("login");
   const [loading, setLoading] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [dashboardMessage, setDashboardMessage] = useState("");
@@ -93,7 +93,7 @@ export default function Page() {
     try {
       await register(registerForm);
       toast.success("Account created. Please sign in.");
-      setMode("login");
+      setAuthMode("login");
       setRegisterForm({
         username: "",
         email: "",
@@ -150,20 +150,15 @@ export default function Page() {
 
   return (
     <main className="mx-auto flex min-h-svh w-full max-w-6xl flex-col gap-6 p-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            AuthForge Frontend
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Next.js + shadcn UI with session-based Flask backend integration.
-          </p>
-        </div>
-        {user ? (
+      <header className="relative flex items-center justify-end h-16 px-4">
+        <h1 className="absolute left-1/2 -translate-x-1/2 text-2xl font-semibold tracking-tight">
+          AuthForge
+        </h1>
+        {user && (
           <Button disabled={loading} onClick={handleLogout} variant="secondary">
             Logout
           </Button>
-        ) : null}
+        )}
       </header>
 
       {error ? (
@@ -175,156 +170,159 @@ export default function Page() {
       ) : null}
 
       {!user ? (
-        <section className="grid gap-6 md:grid-cols-2">
-          <Card>
-            <CardHeader>
-              <CardTitle>Choose Mode</CardTitle>
-              <CardDescription>
-                Select sign in or account creation.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex gap-2">
-              <Button
-                onClick={() => setMode("login")}
-                variant={mode === "login" ? "default" : "outline"}
-              >
-                Login
-              </Button>
-              <Button
-                onClick={() => setMode("register")}
-                variant={mode === "register" ? "default" : "outline"}
-              >
-                Register
-              </Button>
-            </CardContent>
-          </Card>
-
+        <section className="mx-auto w-full max-w-xl">
           <Card>
             <CardHeader>
               <CardTitle>
-                {mode === "login" ? "Sign In" : "Create Account"}
+                {authMode === "login" ? "Sign In" : "Create Account"}
               </CardTitle>
               <CardDescription>
-                {mode === "login"
+                {authMode === "login"
                   ? "Use your existing credentials to continue."
-                  : "Create an account with a strong password."}
+                  : "Create an account to get started."}
               </CardDescription>
             </CardHeader>
             <CardContent>
-              {mode === "login" ? (
-                <form className="space-y-4" onSubmit={handleLogin}>
-                  <div className="space-y-2">
-                    <Label htmlFor="login-email">Email</Label>
-                    <Input
-                      id="login-email"
-                      onChange={(event) =>
-                        setLoginForm((prev) => ({
-                          ...prev,
-                          email: event.target.value,
-                        }))
-                      }
-                      required
-                      type="email"
-                      value={loginForm.email}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="login-password">Password</Label>
-                    <Input
-                      id="login-password"
-                      onChange={(event) =>
-                        setLoginForm((prev) => ({
-                          ...prev,
-                          password: event.target.value,
-                        }))
-                      }
-                      required
-                      type="password"
-                      value={loginForm.password}
-                    />
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Checkbox
-                      checked={loginForm.remember}
-                      id="remember"
-                      onCheckedChange={(checked) =>
-                        setLoginForm((prev) => ({
-                          ...prev,
-                          remember: Boolean(checked),
-                        }))
-                      }
-                    />
-                    <Label htmlFor="remember">Remember me</Label>
-                  </div>
-                  <Button className="w-full" disabled={loading} type="submit">
-                    Sign In
-                  </Button>
-                </form>
+              {authMode === "login" ? (
+                <>
+                  <form className="space-y-4" onSubmit={handleLogin}>
+                    <div className="space-y-2">
+                      <Label htmlFor="login-email">Email</Label>
+                      <Input
+                        id="login-email"
+                        onChange={(event) =>
+                          setLoginForm((prev) => ({
+                            ...prev,
+                            email: event.target.value,
+                          }))
+                        }
+                        required
+                        type="email"
+                        value={loginForm.email}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="login-password">Password</Label>
+                      <Input
+                        id="login-password"
+                        onChange={(event) =>
+                          setLoginForm((prev) => ({
+                            ...prev,
+                            password: event.target.value,
+                          }))
+                        }
+                        required
+                        type="password"
+                        value={loginForm.password}
+                      />
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Checkbox
+                        checked={loginForm.remember}
+                        id="remember"
+                        onCheckedChange={(checked) =>
+                          setLoginForm((prev) => ({
+                            ...prev,
+                            remember: Boolean(checked),
+                          }))
+                        }
+                      />
+                      <Label htmlFor="remember">Remember me</Label>
+                    </div>
+                    <Button className="w-full" disabled={loading} type="submit">
+                      Sign In
+                    </Button>
+                  </form>
+
+                  <p className="mt-4 text-center text-sm text-muted-foreground">
+                    Don&apos;t have an account?{" "}
+                    <button
+                      className="font-medium text-primary hover:underline"
+                      onClick={() => setAuthMode("register")}
+                      type="button"
+                    >
+                      Create one
+                    </button>
+                  </p>
+                </>
               ) : (
-                <form className="space-y-4" onSubmit={handleRegister}>
-                  <div className="space-y-2">
-                    <Label htmlFor="register-username">Username</Label>
-                    <Input
-                      id="register-username"
-                      onChange={(event) =>
-                        setRegisterForm((prev) => ({
-                          ...prev,
-                          username: event.target.value,
-                        }))
-                      }
-                      required
-                      value={registerForm.username}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="register-email">Email</Label>
-                    <Input
-                      id="register-email"
-                      onChange={(event) =>
-                        setRegisterForm((prev) => ({
-                          ...prev,
-                          email: event.target.value,
-                        }))
-                      }
-                      required
-                      type="email"
-                      value={registerForm.email}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="register-password">Password</Label>
-                    <Input
-                      id="register-password"
-                      onChange={(event) =>
-                        setRegisterForm((prev) => ({
-                          ...prev,
-                          password: event.target.value,
-                        }))
-                      }
-                      required
-                      type="password"
-                      value={registerForm.password}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="register-confirm">Confirm Password</Label>
-                    <Input
-                      id="register-confirm"
-                      onChange={(event) =>
-                        setRegisterForm((prev) => ({
-                          ...prev,
-                          confirmPassword: event.target.value,
-                        }))
-                      }
-                      required
-                      type="password"
-                      value={registerForm.confirmPassword}
-                    />
-                  </div>
-                  <Button className="w-full" disabled={loading} type="submit">
-                    Create Account
-                  </Button>
-                </form>
+                <>
+                  <form className="space-y-4" onSubmit={handleRegister}>
+                    <div className="space-y-2">
+                      <Label htmlFor="register-username">Username</Label>
+                      <Input
+                        id="register-username"
+                        onChange={(event) =>
+                          setRegisterForm((prev) => ({
+                            ...prev,
+                            username: event.target.value,
+                          }))
+                        }
+                        required
+                        value={registerForm.username}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="register-email">Email</Label>
+                      <Input
+                        id="register-email"
+                        onChange={(event) =>
+                          setRegisterForm((prev) => ({
+                            ...prev,
+                            email: event.target.value,
+                          }))
+                        }
+                        required
+                        type="email"
+                        value={registerForm.email}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="register-password">Password</Label>
+                      <Input
+                        id="register-password"
+                        onChange={(event) =>
+                          setRegisterForm((prev) => ({
+                            ...prev,
+                            password: event.target.value,
+                          }))
+                        }
+                        required
+                        type="password"
+                        value={registerForm.password}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="register-confirm">Confirm Password</Label>
+                      <Input
+                        id="register-confirm"
+                        onChange={(event) =>
+                          setRegisterForm((prev) => ({
+                            ...prev,
+                            confirmPassword: event.target.value,
+                          }))
+                        }
+                        required
+                        type="password"
+                        value={registerForm.confirmPassword}
+                      />
+                    </div>
+                    <Button className="w-full" disabled={loading} type="submit">
+                      Create Account
+                    </Button>
+                  </form>
+
+                  <p className="mt-4 text-center text-sm text-muted-foreground">
+                    Already have an account?{" "}
+                    <button
+                      className="font-medium text-primary hover:underline"
+                      onClick={() => setAuthMode("login")}
+                      type="button"
+                    >
+                      Sign in
+                    </button>
+                  </p>
+                </>
               )}
             </CardContent>
           </Card>
