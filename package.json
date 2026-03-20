@@ -1,0 +1,16 @@
+{
+  "name": "authforge",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:frontend": "cd apps/frontend && bun run dev",
+    "build:frontend": "cd apps/frontend && bun run build",
+    "dev:backend": "cd apps/backend && python run.py",
+    "migrate:backend": "cd apps/backend && python -m flask --app run.py db upgrade"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}
